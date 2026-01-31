@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VoicePlay - Voice-controlled gaming accessibility tool. Control any game with your voice.">
+    <title>VoicePlay - Voice Gaming Accessibility</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Skip Navigation for Screen Readers -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#voice-controls" class="skip-link">Skip to voice controls</a>
+    
+    <header role="banner">
+        <div class="header-content">
+            <h1>
+                <span class="logo" aria-hidden="true">🎮</span>
+                VoicePlay
+            </h1>
+            <p class="tagline">Voice controls for any game</p>
+        </div>
+        <nav aria-label="Main navigation">
+            <button id="btn-controls" class="nav-btn active" aria-pressed="true">
+                Controls
+            </button>
+            <button id="btn-profiles" class="nav-btn" aria-pressed="false">
+                Profiles
+            </button>
+            <button id="btn-demo" class="nav-btn" aria-pressed="false">
+                Demo Game
+            </button>
+            <button id="btn-settings" class="nav-btn" aria-pressed="false">
+                Settings
+            </button>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        <!-- Voice Status Bar -->
+        <section id="voice-controls" class="voice-status" aria-live="polite" aria-atomic="true">
+            <div class="status-indicator">
+                <div id="mic-status" class="mic-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="32" height="32">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                    </svg>
+                </div>
+                <span id="voice-state" class="state-text">Ready to listen</span>
+            </div>
+            <button id="btn-listen" class="btn-primary btn-large" aria-describedby="listen-help">
+                Start Listening
+            </button>
+            <span id="listen-help" class="visually-hidden">
+                Press to start voice recognition. Say commands like "jump" or "left" to control games.
+            </span>
+        </section>
+
+        <!-- Live Command Feedback -->
+        <section class="command-feedback" aria-live="assertive" aria-atomic="false">
+            <h2 class="visually-hidden">Voice Command Feedback</h2>
+            <div id="last-command" class="command-display">
+                <span class="command-label">Last command:</span>
+                <span id="command-text" class="command-value">—</span>
+                <span id="command-key" class="key-badge" aria-label="Mapped to key">—</span>
+            </div>
+            <div id="command-history" class="history-list" role="log" aria-label="Command history">
+            </div>
+        </section>
+
+        <!-- Tab Panels -->
+        <div class="tab-panels">
+            <!-- Controls Panel -->
+            <section id="panel-controls" class="panel active" role="tabpanel" aria-labelledby="btn-controls">
+                <h2>Command Mappings</h2>
+                <p class="panel-description">
+                    Configure voice commands and their keyboard actions. Say a command, and VoicePlay will simulate the mapped key.
+                </p>
+                
+                <div class="mapping-controls">
+                    <button id="btn-add-mapping" class="btn-secondary">
+                        <span aria-hidden="true">+</span> Add New Command
+                    </button>
+                </div>
+
+                <div id="mappings-list" class="mappings-container" role="list" aria-label="Voice command mappings">
+                    <!-- Mappings will be inserted here -->
+                </div>
+
+                <template id="mapping-template">
+                    <div class="mapping-item" role="listitem">
+                        <div class="mapping-content">
+                            <label class="mapping-label">
+                                <span class="label-text">Voice Command:</span>
+                                <input type="text" class="input-command" placeholder="e.g., jump" aria-describedby="command-help">
+                            </label>
+                            <span class="mapping-arrow" aria-hidden="true">→</span>
+                            <label class="mapping-label">
+                                <span class="label-text">Simulates Key:</span>
+                                <input type="text" class="input-key" placeholder="Press a key" readonly aria-describedby="key-help">
+                            </label>
+                        </div>
+                        <button class="btn-delete" aria-label="Delete this mapping">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                </template>
+                <p id="command-help" class="help-text">Enter the word or phrase you'll speak</p>
+                <p id="key-help" class="help-text">Click and press any key to capture it</p>
+            </section>
+
+            <!-- Profiles Panel -->
+            <section id="panel-profiles" class="panel" role="tabpanel" aria-labelledby="btn-profiles" hidden>
+                <h2>Command Profiles</h2>
+                <p class="panel-description">
+                    Save different command sets for different games. Switch profiles instantly.
+                </p>
+
+                <div class="profile-controls">
+                    <div class="profile-select-group">
+                        <label for="profile-select">Active Profile:</label>
+                        <select id="profile-select">
+                            <option value="default">Default</option>
+                        </select>
+                    </div>
+                    <div class="profile-buttons">
+                        <button id="btn-save-profile" class="btn-secondary">Save Profile</button>
+                        <button id="btn-new-profile" class="btn-secondary">New Profile</button>
+                        <button id="btn-delete-profile" class="btn-danger">Delete Profile</button>
+                    </div>
+                </div>
+
+                <div class="profile-info">
+                    <h3>Current Profile Commands</h3>
+                    <div id="profile-preview" class="profile-preview">
+                        <!-- Profile command preview -->
+                    </div>
+                </div>
+
+                <div class="import-export">
+                    <h3>Import / Export</h3>
+                    <div class="ie-buttons">
+                        <button id="btn-export" class="btn-secondary">Export All Profiles</button>
+                        <button id="btn-import" class="btn-secondary">Import Profiles</button>
+                        <input type="file" id="import-file" accept=".json" class="visually-hidden">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Demo Game Panel -->
+            <section id="panel-demo" class="panel" role="tabpanel" aria-labelledby="btn-demo" hidden>
+                <h2>Demo Game</h2>
+                <p class="panel-description">
+                    Test your voice commands with this simple game. Move the player, jump over obstacles!
+                </p>
+
+                <div class="demo-container">
+                    <div class="game-wrapper">
+                        <canvas id="game-canvas" width="600" height="300" aria-label="Demo game canvas" tabindex="0">
+                            Your browser doesn't support canvas. The demo game requires canvas support.
+                        </canvas>
+                        <div id="game-overlay" class="game-overlay">
+                            <p>Press <kbd>Start Game</kbd> or say <strong>"start"</strong></p>
+                        </div>
+                    </div>
+                    
+                    <div class="game-controls">
+                        <button id="btn-start-game" class="btn-primary">Start Game</button>
+                        <button id="btn-reset-game" class="btn-secondary">Reset</button>
+                    </div>
+
+                    <div class="game-stats" aria-live="polite">
+                        <div class="stat">
+                            <span class="stat-label">Score:</span>
+                            <span id="game-score" class="stat-value">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Status:</span>
+                            <span id="game-status" class="stat-value">Ready</span>
+                        </div>
+                    </div>
+
+                    <div class="game-instructions">
+                        <h3>Controls</h3>
+                        <ul>
+                            <li><strong>"jump"</strong> or <kbd>Space</kbd> - Jump over obstacles</li>
+                            <li><strong>"left"</strong> or <kbd>←</kbd> - Move left</li>
+                            <li><strong>"right"</strong> or <kbd>→</kbd> - Move right</li>
+                            <li><strong>"start"</strong> - Start/restart game</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Panel -->
+            <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="btn-settings" hidden>
+                <h2>Settings</h2>
+                <p class="panel-description">
+                    Customize VoicePlay's behavior and appearance.
+                </p>
+
+                <div class="settings-group">
+                    <h3>Voice Recognition</h3>
+                    
+                    <div class="setting-item">
+                        <label for="setting-language">Recognition Language:</label>
+                        <select id="setting-language">
+                            <option value="en-US">English (US)</option>
+                            <option value="en-GB">English (UK)</option>
+                            <option value="es-ES">Spanish</option>
+                            <option value="fr-FR">French</option>
+                            <option value="de-DE">German</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-item">
+                        <label for="setting-confidence">
+                            Confidence Threshold: <span id="confidence-value">70%</span>
+                        </label>
+                        <input type="range" id="setting-confidence" min="30" max="100" value="70" 
+                               aria-describedby="confidence-help">
+                        <p id="confidence-help" class="help-text">
+                            Higher = more accurate but may miss commands. Lower = more responsive but may have false positives.
+                        </p>
+                    </div>
+
+                    <div class="setting-item">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-continuous" checked>
+                            <span>Continuous listening (keep listening after each command)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Accessibility</h3>
+                    
+                    <div class="setting-item">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-high-contrast">
+                            <span>High contrast mode</span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-reduce-motion">
+                            <span>Reduce motion</span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-sound-feedback" checked>
+                            <span>Sound feedback on command recognition</span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <label for="setting-font-size">Text Size:</label>
+                        <select id="setting-font-size">
+                            <option value="normal">Normal</option>
+                            <option value="large">Large</option>
+                            <option value="x-large">Extra Large</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>About VoicePlay</h3>
+                    <p>
+                        VoicePlay is an accessibility tool that enables voice-controlled gaming. 
+                        It uses the Web Speech API to recognize voice commands and simulates keyboard input.
+                    </p>
+                    <p>
+                        <strong>Note:</strong> This is a demonstration. In a full implementation, 
+                        keyboard simulation would work system-wide using native APIs.
+                    </p>
+                    <p class="version">Version 1.0.0</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer role="contentinfo">
+        <p>VoicePlay - Making gaming accessible through voice control</p>
+        <p class="browser-support" aria-live="polite">
+            <span id="browser-support-status"></span>
+        </p>
+    </footer>
+
+    <!-- Toast notifications -->
+    <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true">
+    </div>
+
+    <!-- Scripts -->
+    <script src="voice-engine.js"></script>
+    <script src="command-mapper.js"></script>
+    <script src="profiles.js"></script>
+    <script src="demo-game.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
